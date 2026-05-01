@@ -1,36 +1,44 @@
 import SwiftUI
 
-struct IslandsView: View {
+struct CountriesView: View {
     @EnvironmentObject var viewModel: HotelViewModel
 
-    // Map islands to tropical emojis
-    private let islandEmojis: [String: String] = [
-        "Jamaica": "🌿",
-        "Barbados": "🌊",
-        "Turks & Caicos": "🐠",
-        "Bahamas": "🦀",
-        "St. Lucia": "🌋",
-        "Aruba": "☀️",
-        "Dominican Republic": "🌴",
-        "Puerto Rico": "🦜",
-        "Cayman Islands": "🐢",
-        "Antigua": "⛵",
-        "Trinidad & Tobago": "🦩",
-        "Grenada": "🌺",
-        "St. Kitts": "🏝️",
-        "Martinique": "🌸",
-        "Guadeloupe": "🌊",
-        "Cuba": "🎶",
-        "Haiti": "🏔️",
-        "Virgin Islands": "🐬"
+    private static let countryFlags: [String: String] = [
+        "United States": "🇺🇸", "USA": "🇺🇸",
+        "United Kingdom": "🇬🇧", "UK": "🇬🇧",
+        "France": "🇫🇷", "Germany": "🇩🇪", "Italy": "🇮🇹",
+        "Spain": "🇪🇸", "Portugal": "🇵🇹", "Greece": "🇬🇷",
+        "Netherlands": "🇳🇱", "Switzerland": "🇨🇭", "Austria": "🇦🇹",
+        "Japan": "🇯🇵", "China": "🇨🇳", "South Korea": "🇰🇷",
+        "India": "🇮🇳", "Thailand": "🇹🇭", "Vietnam": "🇻🇳",
+        "Indonesia": "🇮🇩", "Malaysia": "🇲🇾", "Singapore": "🇸🇬",
+        "Philippines": "🇵🇭", "Australia": "🇦🇺", "New Zealand": "🇳🇿",
+        "UAE": "🇦🇪", "United Arab Emirates": "🇦🇪",
+        "Saudi Arabia": "🇸🇦", "Qatar": "🇶🇦", "Bahrain": "🇧🇭",
+        "Turkey": "🇹🇷", "Israel": "🇮🇱", "Jordan": "🇯🇴",
+        "Egypt": "🇪🇬", "Morocco": "🇲🇦", "South Africa": "🇿🇦",
+        "Kenya": "🇰🇪", "Tanzania": "🇹🇿", "Ethiopia": "🇪🇹",
+        "Nigeria": "🇳🇬", "Ghana": "🇬🇭",
+        "Mexico": "🇲🇽", "Canada": "🇨🇦", "Brazil": "🇧🇷",
+        "Argentina": "🇦🇷", "Colombia": "🇨🇴", "Peru": "🇵🇪",
+        "Chile": "🇨🇱", "Dominican Republic": "🇩🇴",
+        "Jamaica": "🇯🇲", "Bahamas": "🇧🇸", "Cuba": "🇨🇺",
+        "Puerto Rico": "🇵🇷", "Barbados": "🇧🇧", "Trinidad and Tobago": "🇹🇹",
+        "Maldives": "🇲🇻", "Sri Lanka": "🇱🇰", "Nepal": "🇳🇵",
+        "Cambodia": "🇰🇭", "Myanmar": "🇲🇲", "Laos": "🇱🇦",
+        "Taiwan": "🇹🇼", "Hong Kong": "🇭🇰", "Macau": "🇲🇴",
+        "Sweden": "🇸🇪", "Norway": "🇳🇴", "Denmark": "🇩🇰",
+        "Finland": "🇫🇮", "Poland": "🇵🇱", "Czech Republic": "🇨🇿",
+        "Hungary": "🇭🇺", "Romania": "🇷🇴", "Croatia": "🇭🇷",
+        "Russia": "🇷🇺", "Ukraine": "🇺🇦",
     ]
 
-    private func emoji(for island: String) -> String {
-        islandEmojis[island] ?? "🌴"
+    private func flag(for country: String) -> String {
+        Self.countryFlags[country] ?? "🌍"
     }
 
-    private func hotelCount(for island: String) -> Int {
-        viewModel.hotels.filter { $0.island == island }.count
+    private func hotelCount(for country: String) -> Int {
+        viewModel.hotels.filter { $0.country == country }.count
     }
 
     private let columns = [
@@ -42,28 +50,28 @@ struct IslandsView: View {
         NavigationStack {
             Group {
                 if viewModel.isLoading {
-                    ProgressView("Loading islands...")
+                    ProgressView("Loading...")
                         .tint(Color.oceanBlueHex)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if viewModel.availableIslands.isEmpty {
+                } else if viewModel.availableCountries.isEmpty {
                     EmptyStateView(
                         icon: "map",
-                        title: "No Islands Yet",
+                        title: "No Countries Yet",
                         message: "Hotel data is loading. Pull to refresh."
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ScrollView {
                         LazyVGrid(columns: columns, spacing: 14) {
-                            ForEach(viewModel.availableIslands, id: \.self) { island in
+                            ForEach(viewModel.availableCountries, id: \.self) { country in
                                 NavigationLink {
-                                    IslandHotelListView(island: island)
+                                    CountryHotelListView(country: country)
                                         .environmentObject(viewModel)
                                 } label: {
-                                    IslandCard(
-                                        island: island,
-                                        emoji: emoji(for: island),
-                                        count: hotelCount(for: island)
+                                    CountryCard(
+                                        country: country,
+                                        flag: flag(for: country),
+                                        count: hotelCount(for: country)
                                     )
                                 }
                                 .buttonStyle(.plain)
@@ -75,17 +83,17 @@ struct IslandsView: View {
                 }
             }
             .background(Color.lightBackground.ignoresSafeArea())
-            .navigationTitle("Islands")
+            .navigationTitle("Countries")
             .navigationBarTitleDisplayMode(.large)
         }
     }
 }
 
-// MARK: - Island Card
+// MARK: - Country Card
 
-private struct IslandCard: View {
-    let island: String
-    let emoji: String
+private struct CountryCard: View {
+    let country: String
+    let flag: String
     let count: Int
 
     var body: some View {
@@ -101,11 +109,11 @@ private struct IslandCard: View {
                     )
                     .frame(width: 64, height: 64)
 
-                Text(emoji)
+                Text(flag)
                     .font(.system(size: 32))
             }
 
-            Text(island)
+            Text(country)
                 .font(.subheadline)
                 .fontWeight(.semibold)
                 .foregroundColor(.darkNavy)
@@ -128,30 +136,33 @@ private struct IslandCard: View {
     }
 }
 
-// MARK: - Island Hotel List
+// MARK: - Country Hotel List
 
-struct IslandHotelListView: View {
+struct CountryHotelListView: View {
     @EnvironmentObject var viewModel: HotelViewModel
-    let island: String
+    let country: String
 
-    private var islandHotels: [Hotel] {
-        viewModel.hotels.filter { $0.island == island }
+    private var countryHotels: [Hotel] {
+        viewModel.hotels.filter { $0.country == country }
     }
 
     var body: some View {
         ScrollView {
-            if islandHotels.isEmpty {
+            if countryHotels.isEmpty {
                 EmptyStateView(
                     icon: "building.2",
                     title: "No Hotels",
-                    message: "No hotels found for \(island)."
+                    message: "No hotels found for \(country)."
                 )
                 .padding(.top, 60)
             } else {
                 LazyVStack(spacing: 16) {
-                    ForEach(islandHotels) { hotel in
+                    ForEach(countryHotels) { hotel in
                         NavigationLink(destination: HotelDetailView(hotel: hotel)) {
-                            HotelCard(hotel: hotel)
+                            HotelCard(
+                                hotel: hotel,
+                                resolvedImageURL: viewModel.resolvedImageURLs[hotel.id ?? ""]
+                            )
                         }
                         .buttonStyle(.plain)
                     }
@@ -161,7 +172,7 @@ struct IslandHotelListView: View {
             }
         }
         .background(Color.lightBackground.ignoresSafeArea())
-        .navigationTitle(island)
+        .navigationTitle(country)
         .navigationBarTitleDisplayMode(.large)
     }
 }

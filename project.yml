@@ -17,7 +17,7 @@ targets:
       - NewHotels
     resources:
       - path: NewHotels/Info.plist
-      - path: Assets.xcassets
+      - path: NewHotels/Assets.xcassets
       - path: NewHotels/GoogleService-Info.plist
     dependencies:
       - package: FirebaseSDK

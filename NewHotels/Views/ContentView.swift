@@ -20,9 +20,9 @@ struct ContentView: View {
                     Label("Discover", systemImage: "building.2.fill")
                 }
 
-            IslandsView()
+            CountriesView()
                 .tabItem {
-                    Label("Islands", systemImage: "map.fill")
+                    Label("Countries", systemImage: "map.fill")
                 }
 
             SavedView()

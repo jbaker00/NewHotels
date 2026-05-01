@@ -7,30 +7,51 @@ import Combine
 class HotelViewModel: ObservableObject {
     @Published var hotels: [Hotel] = []
     @Published var isLoading: Bool = false
-    @Published var selectedIsland: String? = nil
+    @Published var selectedCountry: String? = nil
     @Published var showComingSoonOnly: Bool = false
     @Published var errorMessage: String? = nil
+    @Published var resolvedImageURLs: [String: String] = [:]
+
+    private var firestoreHotels: [Hotel] = []
+    private var sheetsHotels: [Hotel] = []
 
     private var listener: ListenerRegistration?
     private let db = Firestore.firestore()
 
     init() {
         fetchHotels()
+        Task { await fetchGoogleSheetsHotels() }
     }
 
     deinit {
         listener?.remove()
     }
 
-    // MARK: - Computed Properties
+    // MARK: - Merging & Filtering
+
+    private func mergeHotels() {
+        let cutoff = Calendar.current.date(byAdding: .month, value: -24, to: Date()) ?? Date()
+
+        var seen = Set(firestoreHotels.compactMap(\.id))
+        let newSheetsHotels = sheetsHotels.filter { hotel in
+            guard let id = hotel.id else { return true }
+            return seen.insert(id).inserted
+        }
+
+        hotels = (firestoreHotels + newSheetsHotels)
+            .filter { $0.openingDate.dateValue() >= cutoff }
+            .sorted { $0.openingDate.dateValue() > $1.openingDate.dateValue() }
+
+        fetchMissingImages()
+    }
 
     var filteredHotels: [Hotel] {
         hotels.filter { hotel in
-            let islandMatch: Bool
-            if let island = selectedIsland {
-                islandMatch = hotel.island == island
+            let countryMatch: Bool
+            if let country = selectedCountry {
+                countryMatch = hotel.country == country
             } else {
-                islandMatch = true
+                countryMatch = true
             }
 
             let openMatch: Bool
@@ -40,13 +61,25 @@ class HotelViewModel: ObservableObject {
                 openMatch = true
             }
 
-            return islandMatch && openMatch
+            return countryMatch && openMatch
         }
     }
 
-    var availableIslands: [String] {
-        let islands = hotels.map { $0.island }
-        return Array(Set(islands)).sorted()
+    var availableCountries: [String] {
+        let countries = hotels.map { $0.country }.filter { !$0.isEmpty }
+        return Array(Set(countries)).sorted()
+    }
+
+    // MARK: - Google Sheets
+
+    private func fetchGoogleSheetsHotels() async {
+        do {
+            let fetched = try await GoogleSheetsService.fetchHotels()
+            sheetsHotels = fetched
+            mergeHotels()
+        } catch {
+            // Sheets fetch failure is non-fatal; Firestore data still shows
+        }
     }
 
     // MARK: - Firestore
@@ -68,13 +101,33 @@ class HotelViewModel: ObservableObject {
                 }
 
                 guard let documents = snapshot?.documents else {
-                    self.hotels = []
+                    self.firestoreHotels = []
+                    self.mergeHotels()
                     return
                 }
 
-                self.hotels = documents.compactMap { doc in
+                self.firestoreHotels = documents.compactMap { doc in
                     try? doc.data(as: Hotel.self)
                 }
+                self.mergeHotels()
             }
+    }
+
+    // MARK: - Image Fetching (Google Places)
+
+    private func fetchMissingImages() {
+        guard !Secrets.googlePlacesAPIKey.isEmpty else { return }
+
+        for hotel in hotels {
+            guard let id = hotel.id,
+                  hotel.imageURL.isEmpty,
+                  resolvedImageURLs[id] == nil else { continue }
+
+            Task {
+                if let url = await PlacesService.fetchPhotoURL(for: hotel) {
+                    self.resolvedImageURLs[id] = url
+                }
+            }
+        }
     }
 }

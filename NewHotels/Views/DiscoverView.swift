@@ -28,7 +28,7 @@ struct DiscoverView: View {
         let query = searchText.lowercased()
         return statusFiltered.filter {
             $0.name.lowercased().contains(query) ||
-            $0.island.lowercased().contains(query) ||
+            $0.country.lowercased().contains(query) ||
             $0.city.lowercased().contains(query) ||
             $0.brand.lowercased().contains(query)
         }
@@ -51,23 +51,23 @@ struct DiscoverView: View {
                         .pickerStyle(.segmented)
                         .padding(.horizontal)
 
-                        // MARK: - Island Filter Chips
-                        if !viewModel.availableIslands.isEmpty {
+                        // MARK: - Country Filter Chips
+                        if !viewModel.availableCountries.isEmpty {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
                                     IslandFilterChip(
-                                        title: "All Islands",
-                                        isSelected: viewModel.selectedIsland == nil
+                                        title: "All Countries",
+                                        isSelected: viewModel.selectedCountry == nil
                                     ) {
-                                        viewModel.selectedIsland = nil
+                                        viewModel.selectedCountry = nil
                                     }
 
-                                    ForEach(viewModel.availableIslands, id: \.self) { island in
+                                    ForEach(viewModel.availableCountries, id: \.self) { country in
                                         IslandFilterChip(
-                                            title: island,
-                                            isSelected: viewModel.selectedIsland == island
+                                            title: country,
+                                            isSelected: viewModel.selectedCountry == country
                                         ) {
-                                            viewModel.selectedIsland = island == viewModel.selectedIsland ? nil : island
+                                            viewModel.selectedCountry = country == viewModel.selectedCountry ? nil : country
                                         }
                                     }
                                 }
@@ -95,7 +95,10 @@ struct DiscoverView: View {
                             LazyVStack(spacing: 16) {
                                 ForEach(displayedHotels) { hotel in
                                     NavigationLink(destination: HotelDetailView(hotel: hotel)) {
-                                        HotelCard(hotel: hotel)
+                                        HotelCard(
+                                            hotel: hotel,
+                                            resolvedImageURL: viewModel.resolvedImageURLs[hotel.id ?? ""]
+                                        )
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -108,9 +111,8 @@ struct DiscoverView: View {
                 }
             }
             .background(Color.lightBackground.ignoresSafeArea())
-            .searchable(text: $searchText, prompt: "Search hotels, islands, brands...")
-            .navigationTitle("")
-            .navigationBarHidden(true)
+            .searchable(text: $searchText, prompt: "Search hotels, countries, brands...")
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }
@@ -144,12 +146,12 @@ private struct HeroBanner: View {
                 .offset(x: 260, y: 30)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("New in the Caribbean")
+                Text("New Hotels Worldwide")
                     .font(.largeTitle)
                     .fontWeight(.bold)
                     .foregroundColor(.white)
 
-                Text("Discover the latest resorts & hotels")
+                Text("Discover the latest openings globally")
                     .font(.subheadline)
                     .foregroundColor(.white.opacity(0.85))
             }

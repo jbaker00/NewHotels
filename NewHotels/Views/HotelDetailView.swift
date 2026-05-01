@@ -87,48 +87,54 @@ struct HotelDetailView: View {
                     }
 
                     // Star Rating
-                    HStack(spacing: 4) {
-                        ForEach(1...5, id: \.self) { index in
-                            Image(systemName: index <= hotel.stars ? "star.fill" : "star")
-                                .foregroundColor(index <= hotel.stars ? .yellow : .gray.opacity(0.4))
-                                .font(.system(size: 16))
+                    if hotel.stars > 0 {
+                        HStack(spacing: 4) {
+                            ForEach(1...5, id: \.self) { index in
+                                Image(systemName: index <= hotel.stars ? "star.fill" : "star")
+                                    .foregroundColor(index <= hotel.stars ? .yellow : .gray.opacity(0.4))
+                                    .font(.system(size: 16))
+                            }
+                            Text("\(hotel.stars)-star")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .padding(.leading, 4)
                         }
-                        Text("\(hotel.stars)-star")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .padding(.leading, 4)
                     }
 
                     Divider()
 
                     // Location + Date Row
                     HStack(spacing: 20) {
-                        InfoPill(icon: "mappin.circle.fill", text: "\(hotel.city), \(hotel.island)", color: .oceanBlueHex)
+                        InfoPill(icon: "mappin.circle.fill", text: "\(hotel.city), \(hotel.country)", color: .oceanBlueHex)
                         InfoPill(icon: "calendar", text: hotel.openingDateString, color: .turquoiseAccent)
                     }
 
-                    // Price
+                    // Price / Rooms
                     HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Starting from")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                            Text(hotel.formattedPrice)
-                                .font(.title3)
-                                .fontWeight(.bold)
-                                .foregroundColor(.oceanBlueHex)
+                        if hotel.pricePerNight > 0 {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Starting from")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                                Text(hotel.formattedPrice)
+                                    .font(.title3)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.oceanBlueHex)
+                            }
+                            Spacer()
                         }
 
-                        Spacer()
-
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text("Rooms")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                            Text("\(hotel.rooms)")
-                                .font(.title3)
-                                .fontWeight(.bold)
-                                .foregroundColor(.darkNavy)
+                        if hotel.rooms > 0 {
+                            VStack(alignment: hotel.pricePerNight > 0 ? .trailing : .leading, spacing: 2) {
+                                Text("Rooms")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                                Text("\(hotel.rooms)")
+                                    .font(.title3)
+                                    .fontWeight(.bold)
+                                    .foregroundColor(.darkNavy)
+                            }
+                            if hotel.pricePerNight == 0 { Spacer() }
                         }
                     }
                     .padding()

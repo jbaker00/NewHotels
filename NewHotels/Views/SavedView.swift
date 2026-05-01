@@ -33,7 +33,10 @@ struct SavedView: View {
                         LazyVStack(spacing: 16) {
                             ForEach(savedHotels) { hotel in
                                 NavigationLink(destination: HotelDetailView(hotel: hotel)) {
-                                    HotelCard(hotel: hotel)
+                                    HotelCard(
+                                        hotel: hotel,
+                                        resolvedImageURL: viewModel.resolvedImageURLs[hotel.id ?? ""]
+                                    )
                                 }
                                 .buttonStyle(.plain)
                             }
